@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Game Center - 3 Exciting Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --dark: #1e1e2f;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border-radius: 16px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Wolfy AI Branding */
+        .wolfy-brand {
+            text-align: center;
+            margin-bottom: 10px;
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .wolfy-brand span {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-thumbnail {
+            width: 100%;
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-thumbnail::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(0,0,0,0.3), rgba(0,0,0,0.1));
+        }
+
+        .game-icon {
+            font-size: 3.5rem;
+            color: white;
+            z-index: 2;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .game-info {
+            padding: 18px;
+        }
+
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--dark);
+        }
+
+        .game-description {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .game-features {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-difficulty {
+            display: flex;
+            gap: 4px;
+        }
+
+        .difficulty-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #e1e5eb;
+        }
+
+        .difficulty-dot.active {
+            background: var(--primary);
+        }
+
+        .game-reward {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            padding: 3px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Form Overlay */
+        .form-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.5s ease-out;
+            margin: auto;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .form-header h2 {
+            font-size: 1.4rem;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .form-content {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .dob-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dob-row .form-group {
+            flex: 1;
+        }
+
+        .calendar-container {
+            position: relative;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            color: var(--primary);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .auto-fill-btn {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border: 1px dashed var(--primary);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .auto-fill-btn:hover {
+            background: rgba(67, 97, 238, 0.2);
+        }
+
+        .feedback-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .feedback-option {
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 12px 6px;
+            border-radius: 8px;
+            border: 2px solid #e1e5eb;
+        }
+
+        .feedback-option:hover {
+            transform: translateY(-2px);
+        }
+
+        .feedback-option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .feedback-option input {
+            display: none;
+        }
+
+        .feedback-emoji {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        /* Privacy Policy & Terms */
+        .legal-links {
+            margin: 20px 0 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .legal-links a {
+            color: var(--primary);
+            text-decoration: none;
+            margin: 0 5px;
+            transition: var(--transition);
+        }
+
+        .legal-links a:hover {
+            text-decoration: underline;
+            color: var(--primary-dark);
+        }
+
+        .legal-links .separator {
+            color: #ddd;
+            margin: 0 5px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Game Container */
+        .game-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-top: 15px;
+            display: none;
+            scroll-margin-top: 20px;
+        }
+
+        .game-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .game-content {
+            padding: 20px;
+        }
+
+        /* Level Selection */
+        .level-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .level-card {
+            background: #f8f9fa;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .level-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .level-card.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .level-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .level-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .level-discount {
+            font-size: 0.8rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .level-description {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        /* Draw Counter */
+        .draw-counter {
+            text-align: center;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* Tic Tac Toe Styles */
+        .tic-tac-toe-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px auto;
+            max-width: 280px;
+            background: var(--dark);
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .cell:hover {
+            background: #f1f3f9;
+            transform: scale(1.03);
+        }
+
+        .cell.x { color: var(--primary); }
+        .cell.o { color: var(--danger); }
+        .cell.winning { background: rgba(76, 175, 80, 0.2); }
+
+        /* Food Tic Tac Toe Styles */
+        .food-cell.momo { background: #ff6b6b; color: white; }
+        .food-cell.noodles { background: #ffd93d; color: #333; }
+        .food-cell.winning { 
+            background: linear-gradient(45deg, #4caf50, #45b04a);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        /* Memory Game Styles */
+        .memory-game-container {
+            text-align: center;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 15px auto;
+            max-width: 320px;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+
+        .memory-card.flipped {
+            background: white;
+            color: var(--dark);
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Number Puzzle Styles */
+        .puzzle-container {
+            text-align: center;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 15px auto;
+            max-width: 280px;
+            background: var(--dark);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .puzzle-tile {
+            aspect-ratio: 1;
+            background: white;
+            border: none;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .puzzle-tile.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .puzzle-tile:hover:not(.empty) {
+            background: #f1f3f9;
+            transform: scale(1.03);
+        }
+
+        /* Game Status */
+        .game-status {
+            text-align: center;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .status-playing { background: rgba(67, 97, 238, 0.1); color: var(--primary); }
+        .status-win { background: rgba(76, 175, 80, 0.1); color: var(--success); }
+        .status-lose { background: rgba(244, 67, 54, 0.1); color: var(--danger); }
+        .status-draw { background: rgba(255, 152, 0, 0.1); color: var(--warning); }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        /* Redirect Section */
+        .redirect-section {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 15px;
+        }
+
+        .redirect-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .redirect-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .redirect-title {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .redirect-message {
+            color: var(--gray);
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .reward-code {
+            background: rgba(67, 97, 238, 0.1);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+
+        .countdown {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e5eb;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Wolfy AI Footer */
+        .wolfy-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .memory-grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 280px;
+            }
+            
+            .level-selection {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .dob-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .game-header {
+                padding: 15px;
+            }
+            
+            .game-header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .form-content {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-thumbnail {
+                height: 140px;
+            }
+            
+            .game-icon {
+                font-size: 3rem;
+            }
+            
+            .tic-tac-toe-board,
+            .puzzle-grid {
+                max-width: 260px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .game-title {
+                font-size: 1.1rem;
+            }
+            
+            .game-description {
+                font-size: 0.8rem;
+            }
+            
+            .form-header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .feedback-option {
+                padding: 8px 4px;
+            }
+            
+            .feedback-emoji {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .memory-grid {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 200px;
+            }
+            
+            .tic-tac-toe-board,
+            .puzzle-grid {
+                max-width: 240px;
+            }
+            
+            .game-thumbnail {
+                height: 120px;
+            }
+            
+            .game-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Wolfy AI Branding -->
+        <div class="wolfy-brand">
+            <span>Powered by Wolfy AI</span>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+            <p>Saving your data...</p>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-gamepad"></i> Food & Fun Games</h1>
+            <p>Choose your favorite game and win delicious discounts!</p>
+        </div>
+
+        <!-- Games Grid -->
+        <div class="games-grid" id="gamesGrid">
+            <!-- Classic Tic Tac Toe -->
+            <div class="game-card" data-game="tictactoe">
+                <div class="game-thumbnail" style="background: linear-gradient(135deg, #4361ee, #7209b7);">
+                    <div class="game-icon">⭕❌</div>
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Classic Tic Tac Toe</div>
+                    <div class="game-description">Classic X vs O strategy game. Beat the AI to win discounts!</div>
+                    <div class="game-features">
+                        <div class="game-difficulty">
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot"></div>
+                        </div>
+                        <div class="game-reward">5-25% OFF</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Tic Tac Toe -->
+            <div class="game-card" data-game="foodtictactoe">
+                <div class="game-thumbnail" style="background: linear-gradient(135deg, #ff6b6b, #ffd93d);">
+                    <div class="game-icon">🥟🍜</div>
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Food Tic Tac Toe</div>
+                    <div class="game-description">Momos vs Noodles! Fun food-themed version of the classic game.</div>
+                    <div class="game-features">
+                        <div class="game-difficulty">
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                        </div>
+                        <div class="game-reward">10-30% OFF</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Memory Game -->
+            <div class="game-card" data-game="memory">
+                <div class="game-thumbnail" style="background: linear-gradient(135deg, #4caf50, #2196f3);">
+                    <div class="game-icon">🧠🎴</div>
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Memory Match</div>
+                    <div class="game-description">Test your memory by matching food pairs. Find all matches to win!</div>
+                    <div class="game-features">
+                        <div class="game-difficulty">
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot"></div>
+                            <div class="difficulty-dot"></div>
+                        </div>
+                        <div class="game-reward">15% OFF</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Number Puzzle -->
+            <div class="game-card" data-game="puzzle">
+                <div class="game-thumbnail" style="background: linear-gradient(135deg, #ff9800, #e91e63);">
+                    <div class="game-icon">🔢🧩</div>
+                </div>
+                <div class="game-info">
+                    <div class="game-title">Number Puzzle</div>
+                    <div class="game-description">Slide the tiles to arrange numbers in order. Challenge your brain!</div>
+                    <div class="game-features">
+                        <div class="game-difficulty">
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot"></div>
+                        </div>
+                        <div class="game-reward">20% OFF</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Overlay -->
+        <div class="form-overlay" id="formOverlay" style="display: none;">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2><i class="fas fa-user"></i> Complete Your Profile</h2>
+                    <p>We need a few details to continue</p>
+                </div>
+                <div class="form-content">
+                    <div class="auto-fill-btn" onclick="autoFillDetails()">
+                        <i class="fas fa-magic"></i> Auto-Fill Details
+                    </div>
+                    <form id="customerForm">
+                        <div class="form-group">
+                            <label for="customerName">Full Name *</label>
+                            <input type="text" id="customerName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Phone Number *</label>
+                            <input type="tel" id="customerPhone" placeholder="Enter your phone number" required>
+                        </div>
+                        
+                        <div class="form-group calendar-container">
+                            <label for="customerDOB">Date of Birth *</label>
+                            <input type="date" id="customerDOB" required>
+                            <div class="calendar-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="feedback-options">
+                            <div class="feedback-option" onclick="selectFeedback('bad')">
+                                <input type="radio" id="feedbackBad" name="feedback" value="bad">
+                                <div class="feedback-emoji">😞</div>
+                                <div>Bad</div>
+                            </div>
+                            <div class="feedback-option" onclick="selectFeedback('good')">
+                                <input type="radio" id="feedbackGood" name="feedback" value="good">
+                                <div class="feedback-emoji">😊</div>
+                                <div>Good</div>
+                            </div>
+                            <div class="feedback-option" onclick="selectFeedback('excellent')">
+                                <input type="radio" id="feedbackExcellent" name="feedback" value="excellent">
+                                <div class="feedback-emoji">😍</div>
+                                <div>Excellent</div>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Policy and Terms Links -->
+                        <div class="legal-links">
+                            <a href="http://127.0.0.1:5500/privacy.html" target="_blank">Privacy Policy</a>
+                            <span class="separator">|</span>
+                            <a href="http://127.0.0.1:5500/terms.html" target="_blank">Terms & Conditions</a>
+                            <span class="separator">|</span>
+                            <a href="#" target="_blank">Refund Policy</a>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn" id="submitFormBtn">
+                            <i class="fas fa-play"></i> Start Playing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Containers -->
+        
+        <!-- Classic Tic Tac Toe -->
+        <div class="game-container" id="tictactoeGame">
+            <div class="game-header">
+                <button class="back-btn" onclick="showGameSelection()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2><i class="fas fa-chess-board"></i> Classic Tic Tac Toe</h2>
+                <div style="width: 60px;"></div>
+            </div>
+            <div class="game-content">
+                <div class="level-selection" id="tictactoeLevels">
+                    <div class="level-card" data-level="easy">
+                        <div class="level-icon">😊</div>
+                        <div class="level-name">Easy</div>
+                        <div class="level-discount">5% OFF</div>
+                        <div class="level-description">Simple AI</div>
+                    </div>
+                    <div class="level-card" data-level="medium">
+                        <div class="level-icon">😎</div>
+                        <div class="level-name">Medium</div>
+                        <div class="level-discount">15% OFF</div>
+                        <div class="level-description">Smart AI</div>
+                    </div>
+                    <div class="level-card" data-level="hard">
+                        <div class="level-icon">🔥</div>
+                        <div class="level-name">Hard</div>
+                        <div class="level-discount">25% OFF</div>
+                        <div class="level-description">Expert AI</div>
+                    </div>
+                </div>
+                <div class="draw-counter" id="tictactoeDrawCounter" style="display: none;">
+                    Draws: <span id="tictactoeDrawCount">0</span>/3 - Win to get discount!
+                </div>
+                <div class="game-status status-playing" id="tictactoeStatus">
+                    Select difficulty level to start
+                </div>
+                <div class="tic-tac-toe-board" id="tictactoeBoard"></div>
+            </div>
+        </div>
+
+        <!-- Food Tic Tac Toe -->
+        <div class="game-container" id="foodtictactoeGame">
+            <div class="game-header">
+                <button class="back-btn" onclick="showGameSelection()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2><i class="fas fa-utensils"></i> Food Tic Tac Toe</h2>
+                <div style="width: 60px;"></div>
+            </div>
+            <div class="game-content">
+                <div class="level-selection" id="foodtictactoeLevels">
+                    <div class="level-card" data-level="easy">
+                        <div class="level-icon">🥟</div>
+                        <div class="level-name">Easy</div>
+                        <div class="level-discount">10% OFF</div>
+                        <div class="level-description">Simple moves</div>
+                    </div>
+                    <div class="level-card" data-level="medium">
+                        <div class="level-icon">🍜</div>
+                        <div class="level-name">Medium</div>
+                        <div class="level-discount">20% OFF</div>
+                        <div class="level-description">Smart moves</div>
+                    </div>
+                    <div class="level-card" data-level="hard">
+                        <div class="level-icon">👑</div>
+                        <div class="level-name">Hard</div>
+                        <div class="level-discount">30% OFF</div>
+                        <div class="level-description">Expert moves</div>
+                    </div>
+                </div>
+                <div class="draw-counter" id="foodtictactoeDrawCounter" style="display: none;">
+                    Draws: <span id="foodtictactoeDrawCount">0</span>/3 - Win to get discount!
+                </div>
+                <div class="game-status status-playing" id="foodtictactoeStatus">
+                    Choose your level: Momos 🥟 vs Noodles 🍜
+                </div>
+                <div class="tic-tac-toe-board" id="foodtictactoeBoard"></div>
+            </div>
+        </div>
+
+        <!-- Memory Game -->
+        <div class="game-container" id="memoryGame">
+            <div class="game-header">
+                <button class="back-btn" onclick="showGameSelection()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2><i class="fas fa-brain"></i> Food Memory Match</h2>
+                <div style="width: 60px;"></div>
+            </div>
+            <div class="game-content">
+                <div class="level-selection" id="memoryLevels">
+                    <div class="level-card" data-level="easy">
+                        <div class="level-icon">🍎</div>
+                        <div class="level-name">Easy</div>
+                        <div class="level-discount">10% OFF</div>
+                        <div class="level-description">4 pairs</div>
+                    </div>
+                    <div class="level-card" data-level="medium">
+                        <div class="level-icon">🍕</div>
+                        <div class="level-name">Medium</div>
+                        <div class="level-discount">15% OFF</div>
+                        <div class="level-description">6 pairs</div>
+                    </div>
+                    <div class="level-card" data-level="hard">
+                        <div class="level-icon">🎂</div>
+                        <div class="level-name">Hard</div>
+                        <div class="level-discount">20% OFF</div>
+                        <div class="level-description">8 pairs</div>
+                    </div>
+                </div>
+                <div class="game-status status-playing" id="memoryStatus">
+                    Select difficulty to start matching!
+                </div>
+                <div class="memory-grid" id="memoryGrid"></div>
+            </div>
+        </div>
+
+        <!-- Number Puzzle -->
+        <div class="game-container" id="puzzleGame">
+            <div class="game-header">
+                <button class="back-btn" onclick="showGameSelection()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h2><i class="fas fa-puzzle-piece"></i> Number Puzzle</h2>
+                <div style="width: 60px;"></div>
+            </div>
+            <div class="game-content">
+                <div class="level-selection" id="puzzleLevels">
+                    <div class="level-card" data-level="easy">
+                        <div class="level-icon">😊</div>
+                        <div class="level-name">Easy</div>
+                        <div class="level-discount">15% OFF</div>
+                        <div class="level-description">3x3 grid</div>
+                    </div>
+                    <div class="level-card" data-level="medium">
+                        <div class="level-icon">😎</div>
+                        <div class="level-name">Medium</div>
+                        <div class="level-discount">20% OFF</div>
+                        <div class="level-description">4x4 grid</div>
+                    </div>
+                    <div class="level-card" data-level="hard">
+                        <div class="level-icon">🔥</div>
+                        <div class="level-name">Hard</div>
+                        <div class="level-discount">25% OFF</div>
+                        <div class="level-description">5x5 grid</div>
+                    </div>
+                </div>
+                <div class="game-status status-playing" id="puzzleStatus">
+                    Choose level to start the puzzle!
+                </div>
+                <div class="puzzle-grid" id="puzzleGrid"></div>
+            </div>
+        </div>
+
+        <!-- Redirect Section -->
+        <div class="redirect-section" id="redirectSection">
+            <div class="redirect-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="redirect-title" id="resultTitle">Congratulations!</div>
+            <div class="redirect-message" id="resultMessage">
+                Thank you for playing! Here's your reward:
+            </div>
+            <div class="reward-code" id="finalRewardCode">GAME15OFF</div>
+            <div class="redirect-message">
+                Follow us on Instagram for more exciting offers!
+            </div>
+            <div class="countdown">
+                Redirecting to Instagram in <span id="countdown">5</span> seconds...
+            </div>
+        </div>
+
+        <!-- Wolfy AI Footer -->
+        <div class="wolfy-footer">
+            Powered by Wolfy AI - Creating Amazing Gaming Experiences
+        </div>
+    </div>
+
+   <script>
+    // IMPORTANT: Replace this with your Google Apps Script Web App URL
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbmaMvv01S9xJCYWcUT2n8R3rFr5PyAcll7yeCQBGngSY72VTTwfWvRBseI4amzDx7/exec';
+    
+    // Global Variables
+    let currentGame = '';
+    let currentLevel = '';
+    let customerData = {};
+    let gameResult = {};
+    let drawCounters = {
+        tictactoe: 0,
+        foodtictactoe: 0
+    };
+
+    // Game Selection
+    document.querySelectorAll('.game-card').forEach(card => {
+        card.addEventListener('click', () => {
+            currentGame = card.dataset.game;
+            document.getElementById('formOverlay').style.display = 'flex';
+        });
+    });
+
+    // Auto-fill Form with sample data
+    function autoFillDetails() {
+        document.getElementById('customerName').value = 'Raj Sharma';
+        document.getElementById('customerPhone').value = '9876543210';
+        
+        // Set random DOB (between 18-60 years old)
+        const today = new Date();
+        const minAge = new Date(today.getFullYear() - 60, today.getMonth(), today.getDate());
+        const maxAge = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+        const randomDate = new Date(minAge.getTime() + Math.random() * (maxAge.getTime() - minAge.getTime()));
+        
+        const year = randomDate.getFullYear();
+        const month = String(randomDate.getMonth() + 1).padStart(2, '0');
+        const day = String(randomDate.getDate()).padStart(2, '0');
+        
+        document.getElementById('customerDOB').value = `${year}-${month}-${day}`;
+        
+        selectFeedback('good');
+    }
+
+    // Feedback Selection
+    function selectFeedback(value) {
+        document.querySelectorAll('.feedback-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.target.closest('.feedback-option').classList.add('selected');
+        document.getElementById(`feedback${value.charAt(0).toUpperCase() + value.slice(1)}`).checked = true;
+    }
+
+    // Form Submission
+    document.getElementById('customerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitFormBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        
+        // Get DOB values
+        const dobValue = document.getElementById('customerDOB').value;
+        
+        // Validate DOB
+        if (!dobValue) {
+            alert('Please select your date of birth');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-play"></i> Start Playing';
+            return;
+        }
+        
+        // Format DOB as DD/MM/YYYY
+        const dobParts = dobValue.split('-');
+        const dateOfBirth = `${dobParts[2]}/${dobParts[1]}/${dobParts[0]}`;
+        
+        customerData = {
+            name: document.getElementById('customerName').value,
+            phone: document.getElementById('customerPhone').value,
+            dob: dateOfBirth,
+            feedback: document.querySelector('input[name="feedback"]:checked')?.value,
+            timestamp: new Date().toISOString()
+        };
+        
+        if (!customerData.name || !customerData.phone) {
+            alert('Please fill in all required fields');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-play"></i> Start Playing';
+            return;
+        }
+        
+        try {
+            // Save form data to Google Sheets
+            showLoading(true);
+            const result = await saveToGoogleSheets({
+                ...customerData,
+                game: 'Form Submission',
+                level: 'N/A',
+                result: 'Form Completed',
+                reward: 'N/A'
+            });
+            
+            if (result && result.birthdayAlert) {
+                console.log('Birthday Alert:', result.birthdayAlert);
+                // Optional: Show birthday alert to user
+                if (result.birthdayAlert.includes('TODAY')) {
+                    alert('🎉 Happy Birthday! Special offers await you!');
+                } else if (result.birthdayAlert.includes('days')) {
+                    const days = result.birthdayAlert.match(/\d+/);
+                    if (days && days[0] <= 15) {
+                        alert(`🎂 Your birthday is in ${days[0]} days! Check your special offers!`);
+                    }
+                }
+            }
+            
+            document.getElementById('formOverlay').style.display = 'none';
+            showLevelSelection(currentGame);
+            
+        } catch (error) {
+            console.error('Error saving form data:', error);
+            alert('Error saving data. Please try again.');
+        } finally {
+            showLoading(false);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-play"></i> Start Playing';
+        }
+    });
+
+    // Save Data to Google Sheets
+    async function saveToGoogleSheets(data) {
+        try {
+            const response = await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Important for CORS issues
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            // With no-cors, we can't read response, so assume success
+            console.log('Data sent to Google Sheets:', data);
+            return { status: 'success', birthdayAlert: data.dob ? 'Processed' : '' };
+            
+        } catch (error) {
+            console.error('Error saving to Google Sheets:', error);
+            throw error;
+        }
+    }
+
+    // Show/Hide Loading Spinner
+    function showLoading(show) {
+        document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+    }
+
+    // Show Level Selection
+    function showLevelSelection(gameType) {
+        document.getElementById('gamesGrid').style.display = 'none';
+        document.getElementById(`${gameType}Game`).classList.add('active');
+        
+        // Auto-scroll to the game
+        setTimeout(() => {
+            document.getElementById(`${gameType}Game`).scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }, 100);
+        
+        // Reset draw counter
+        if (drawCounters[gameType]) {
+            drawCounters[gameType] = 0;
+            const drawCounter = document.getElementById(`${gameType}DrawCounter`);
+            if (drawCounter) {
+                drawCounter.style.display = 'none';
+            }
+        }
+        
+        // Add level selection handlers
+        document.querySelectorAll(`#${gameType}Levels .level-card`).forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll(`#${gameType}Levels .level-card`).forEach(c => {
+                    c.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                currentLevel = this.dataset.level;
+                startGame(gameType, currentLevel);
+            });
+        });
+    }
+
+    // Show Game Selection
+    function showGameSelection() {
+        document.querySelectorAll('.game-container').forEach(container => {
+            container.classList.remove('active');
+        });
+        document.getElementById('redirectSection').classList.remove('active');
+        document.getElementById('gamesGrid').style.display = 'grid';
+        currentGame = '';
+        currentLevel = '';
+    }
+
+    // Start Selected Game
+    function startGame(gameType, level) {
+        switch(gameType) {
+            case 'tictactoe':
+                initTicTacToe(level);
+                break;
+            case 'foodtictactoe':
+                initFoodTicTacToe(level);
+                break;
+            case 'memory':
+                initMemoryGame(level);
+                break;
+            case 'puzzle':
+                initPuzzleGame(level);
+                break;
+        }
+    }
+
+    // Classic Tic Tac Toe Game - MODIFIED: 70% chance AI wins
+    function initTicTacToe(level) {
+        const board = document.getElementById('tictactoeBoard');
+        const status = document.getElementById('tictactoeStatus');
+        const drawCounter = document.getElementById('tictactoeDrawCounter');
+        const drawCount = document.getElementById('tictactoeDrawCount');
+        board.innerHTML = '';
+        
+        let gameState = {
+            board: ['', '', '', '', '', '', '', '', ''],
+            currentPlayer: 'X',
+            gameActive: true,
+            level: level
+        };
+        
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+        
+        // Create board
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('button');
+            cell.className = 'cell';
+            cell.dataset.index = i;
+            cell.addEventListener('click', () => handleTicTacToeClick(i));
+            board.appendChild(cell);
+        }
+        
+        status.textContent = "Your turn! You are X";
+        status.className = "game-status status-playing";
+        
+        function handleTicTacToeClick(index) {
+            if (!gameState.gameActive || gameState.board[index] !== '' || gameState.currentPlayer !== 'X') return;
+            
+            makeMove(index, 'X');
+            if (checkWinner()) return;
+            
+            gameState.currentPlayer = 'O';
+            setTimeout(makeAIMove, 500);
+        }
+        
+        function makeMove(index, player) {
+            gameState.board[index] = player;
+            const cell = document.querySelector(`#tictactoeBoard [data-index="${index}"]`);
+            cell.textContent = player;
+            cell.classList.add(player.toLowerCase());
+        }
+        
+        function makeAIMove() {
+            let availableCells = gameState.board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            if (availableCells.length === 0) return;
+            
+            let move;
+            const random = Math.random();
+            
+            // MODIFIED: Make AI much stronger - only 30% chance user wins
+            if (gameState.level === 'easy') {
+                // Easy: Still 60% chance AI wins
+                if (random < 0.6) {
+                    move = getStrongMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            } else if (gameState.level === 'medium') {
+                // Medium: 70% chance AI wins
+                if (random < 0.7) {
+                    move = getStrongMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            } else {
+                // Hard: 80% chance AI wins
+                if (random < 0.8) {
+                    move = getStrongMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            }
+            
+            if (move !== undefined) {
+                makeMove(move, 'O');
+                gameState.currentPlayer = 'X';
+                checkWinner();
+            }
+        }
+        
+        // MODIFIED: Stronger AI that tries harder to win
+        function getStrongMove() {
+            let availableCells = gameState.board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            
+            // First priority: Try to win
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] === 'O' && gameState.board[b] === 'O' && gameState.board[c] === '')
+                    return c;
+                if (gameState.board[a] === 'O' && gameState.board[c] === 'O' && gameState.board[b] === '')
+                    return b;
+                if (gameState.board[b] === 'O' && gameState.board[c] === 'O' && gameState.board[a] === '')
+                    return a;
+            }
+            
+            // Second priority: Block player
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] === 'X' && gameState.board[b] === 'X' && gameState.board[c] === '')
+                    return c;
+                if (gameState.board[a] === 'X' && gameState.board[c] === 'X' && gameState.board[b] === '')
+                    return b;
+                if (gameState.board[b] === 'X' && gameState.board[c] === 'X' && gameState.board[a] === '')
+                    return a;
+            }
+            
+            // Third priority: Create fork opportunity
+            for (let i = 0; i < availableCells.length; i++) {
+                let testMove = availableCells[i];
+                gameState.board[testMove] = 'O';
+                let winCount = 0;
+                
+                for (let condition of winningConditions) {
+                    const [a, b, c] = condition;
+                    if (gameState.board[a] === 'O' && gameState.board[b] === 'O' && gameState.board[c] === 'O') {
+                        winCount++;
+                    }
+                }
+                
+                gameState.board[testMove] = '';
+                
+                if (winCount >= 2) {
+                    return testMove;
+                }
+            }
+            
+            // Take center
+            if (gameState.board[4] === '') return 4;
+            
+            // Take corners
+            const corners = [0, 2, 6, 8];
+            const availableCorners = corners.filter(index => gameState.board[index] === '');
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            // Random move
+            return availableCells[Math.floor(Math.random() * availableCells.length)];
+        }
+        
+        function checkWinner() {
+            let roundWon = false;
+            let winningPlayer = '';
+            
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] && gameState.board[a] === gameState.board[b] && gameState.board[b] === gameState.board[c]) {
+                    roundWon = true;
+                    winningPlayer = gameState.board[a];
+                    document.querySelectorAll(`#tictactoeBoard [data-index="${a}"], #tictactoeBoard [data-index="${b}"], #tictactoeBoard [data-index="${c}"]`).forEach(cell => {
+                        cell.classList.add('winning');
+                    });
+                    break;
+                }
+            }
+            
+            if (roundWon) {
+                gameState.gameActive = false;
+                
+                if (winningPlayer === 'X') {
+                    // USER WINS - Give discount based on level
+                    status.textContent = "Congratulations! You won! 🎉";
+                    status.className = 'game-status status-win';
+                    let reward = gameState.level === 'easy' ? 'TIC5' : gameState.level === 'medium' ? 'TIC15' : 'TIC25';
+                    gameResult = {
+                        game: 'Classic Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Win',
+                        reward: reward
+                    };
+                    setTimeout(() => showReward(reward, 'Classic Tic Tac Toe', true), 2000);
+                } else {
+                    // AI WINS - No discount, direct redirect
+                    status.textContent = "AI won! Better luck next time!";
+                    status.className = 'game-status status-lose';
+                    gameResult = {
+                        game: 'Classic Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Lose',
+                        reward: 'NO_DISCOUNT'
+                    };
+                    setTimeout(() => showReward('NO_DISCOUNT', 'Classic Tic Tac Toe', false), 2000);
+                }
+                return true;
+            }
+            
+            if (!gameState.board.includes('')) {
+                gameState.gameActive = false;
+                drawCounters.tictactoe++;
+                drawCount.textContent = drawCounters.tictactoe;
+                drawCounter.style.display = 'block';
+                
+                if (drawCounters.tictactoe >= 3) {
+                    // 3 draws completed - give 5% discount
+                    status.textContent = "3 draws completed! You get 5% discount!";
+                    status.className = 'game-status status-draw';
+                    gameResult = {
+                        game: 'Classic Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Three Draws',
+                        reward: 'DRAW5'
+                    };
+                    setTimeout(() => showReward('DRAW5', 'Classic Tic Tac Toe', false), 2000);
+                } else {
+                    status.textContent = `It's a draw! (${drawCounters.tictactoe}/3) Play again!`;
+                    status.className = 'game-status status-draw';
+                    // Reset game for next round
+                    setTimeout(() => {
+                        gameState.board = ['', '', '', '', '', '', '', '', ''];
+                        gameState.gameActive = true;
+                        gameState.currentPlayer = 'X';
+                        document.querySelectorAll('#tictactoeBoard .cell').forEach(cell => {
+                            cell.textContent = '';
+                            cell.className = 'cell';
+                            cell.classList.remove('winning');
+                        });
+                        status.textContent = "Your turn! You are X";
+                        status.className = "game-status status-playing";
+                    }, 2000);
+                }
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // Food Tic Tac Toe Game - MODIFIED: 70% chance AI wins
+    function initFoodTicTacToe(level) {
+        const board = document.getElementById('foodtictactoeBoard');
+        const status = document.getElementById('foodtictactoeStatus');
+        const drawCounter = document.getElementById('foodtictactoeDrawCounter');
+        const drawCount = document.getElementById('foodtictactoeDrawCount');
+        board.innerHTML = '';
+        
+        let gameState = {
+            board: ['', '', '', '', '', '', '', '', ''],
+            currentPlayer: '🥟', // Momos
+            gameActive: true,
+            level: level
+        };
+        
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+        
+        // Create board
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('button');
+            cell.className = 'cell food-cell';
+            cell.dataset.index = i;
+            cell.addEventListener('click', () => handleFoodTicTacToeClick(i));
+            board.appendChild(cell);
+        }
+        
+        status.textContent = "Your turn! You are Momos 🥟";
+        status.className = "game-status status-playing";
+        
+        function handleFoodTicTacToeClick(index) {
+            if (!gameState.gameActive || gameState.board[index] !== '' || gameState.currentPlayer !== '🥟') return;
+            
+            makeMove(index, '🥟');
+            if (checkWinner()) return;
+            
+            gameState.currentPlayer = '🍜';
+            setTimeout(makeAIMove, 500);
+        }
+        
+        function makeMove(index, player) {
+            gameState.board[index] = player;
+            const cell = document.querySelector(`#foodtictactoeBoard [data-index="${index}"]`);
+            cell.textContent = player;
+            cell.classList.add(player === '🥟' ? 'momo' : 'noodles');
+        }
+        
+        function makeAIMove() {
+            let availableCells = gameState.board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            if (availableCells.length === 0) return;
+            
+            let move;
+            const random = Math.random();
+            
+            // MODIFIED: Stronger AI
+            if (gameState.level === 'easy') {
+                if (random < 0.6) {
+                    move = getSmartFoodMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            } else if (gameState.level === 'medium') {
+                if (random < 0.7) {
+                    move = getSmartFoodMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            } else {
+                if (random < 0.8) {
+                    move = getSmartFoodMove();
+                } else {
+                    move = availableCells[Math.floor(Math.random() * availableCells.length)];
+                }
+            }
+            
+            if (move !== undefined) {
+                makeMove(move, '🍜');
+                gameState.currentPlayer = '🥟';
+                checkWinner();
+            }
+        }
+        
+        function getSmartFoodMove() {
+            let availableCells = gameState.board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            
+            // Try to win
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] === '🍜' && gameState.board[b] === '🍜' && gameState.board[c] === '')
+                    return c;
+                if (gameState.board[a] === '🍜' && gameState.board[c] === '🍜' && gameState.board[b] === '')
+                    return b;
+                if (gameState.board[b] === '🍜' && gameState.board[c] === '🍜' && gameState.board[a] === '')
+                    return a;
+            }
+            
+            // Block player
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] === '🥟' && gameState.board[b] === '🥟' && gameState.board[c] === '')
+                    return c;
+                if (gameState.board[a] === '🥟' && gameState.board[c] === '🥟' && gameState.board[b] === '')
+                    return b;
+                if (gameState.board[b] === '🥟' && gameState.board[c] === '🥟' && gameState.board[a] === '')
+                    return a;
+            }
+            
+            // Take center
+            if (gameState.board[4] === '') return 4;
+            
+            // Take corners
+            const corners = [0, 2, 6, 8];
+            const availableCorners = corners.filter(index => gameState.board[index] === '');
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            return availableCells[Math.floor(Math.random() * availableCells.length)];
+        }
+        
+        function checkWinner() {
+            let roundWon = false;
+            let winningPlayer = '';
+            
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState.board[a] && gameState.board[a] === gameState.board[b] && gameState.board[b] === gameState.board[c]) {
+                    roundWon = true;
+                    winningPlayer = gameState.board[a];
+                    document.querySelectorAll(`#foodtictactoeBoard [data-index="${a}"], #foodtictactoeBoard [data-index="${b}"], #foodtictactoeBoard [data-index="${c}"]`).forEach(cell => {
+                        cell.classList.add('winning');
+                    });
+                    break;
+                }
+            }
+            
+            if (roundWon) {
+                gameState.gameActive = false;
+                
+                if (winningPlayer === '🥟') {
+                    // USER WINS - Give discount based on level
+                    status.textContent = "Congratulations! Momos won! 🎉";
+                    status.className = 'game-status status-win';
+                    let reward = gameState.level === 'easy' ? 'FOOD10' : gameState.level === 'medium' ? 'FOOD20' : 'FOOD30';
+                    gameResult = {
+                        game: 'Food Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Win',
+                        reward: reward
+                    };
+                    setTimeout(() => showReward(reward, 'Food Tic Tac Toe', true), 2000);
+                } else {
+                    // AI WINS - No discount, direct redirect
+                    status.textContent = "Noodles won! Better luck next time!";
+                    status.className = 'game-status status-lose';
+                    gameResult = {
+                        game: 'Food Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Lose',
+                        reward: 'NO_DISCOUNT'
+                    };
+                    setTimeout(() => showReward('NO_DISCOUNT', 'Food Tic Tac Toe', false), 2000);
+                }
+                return true;
+            }
+            
+            if (!gameState.board.includes('')) {
+                gameState.gameActive = false;
+                drawCounters.foodtictactoe++;
+                drawCount.textContent = drawCounters.foodtictactoe;
+                drawCounter.style.display = 'block';
+                
+                if (drawCounters.foodtictactoe >= 3) {
+                    // 3 draws completed - give 5% discount
+                    status.textContent = "3 draws completed! You get 5% discount!";
+                    status.className = 'game-status status-draw';
+                    gameResult = {
+                        game: 'Food Tic Tac Toe',
+                        level: gameState.level,
+                        result: 'Three Draws',
+                        reward: 'DRAW5'
+                    };
+                    setTimeout(() => showReward('DRAW5', 'Food Tic Tac Toe', false), 2000);
+                } else {
+                    status.textContent = `It's a draw! (${drawCounters.foodtictactoe}/3) Play again!`;
+                    status.className = 'game-status status-draw';
+                    // Reset game for next round
+                    setTimeout(() => {
+                        gameState.board = ['', '', '', '', '', '', '', '', ''];
+                        gameState.gameActive = true;
+                        gameState.currentPlayer = '🥟';
+                        document.querySelectorAll('#foodtictactoeBoard .cell').forEach(cell => {
+                            cell.textContent = '';
+                            cell.className = 'cell food-cell';
+                            cell.classList.remove('winning');
+                        });
+                        status.textContent = "Your turn! You are Momos 🥟";
+                        status.className = "game-status status-playing";
+                    }, 2000);
+                }
+                return true;
+            }
+            return false;
+        }
+    }
+
+    // Memory Game - MODIFIED: Harder to win
+    function initMemoryGame(level) {
+        const grid = document.getElementById('memoryGrid');
+        const status = document.getElementById('memoryStatus');
+        grid.innerHTML = '';
+        
+        let pairsCount = level === 'easy' ? 4 : level === 'medium' ? 6 : 8;
+        const foodEmojis = ['🍎', '🍌', '🍒', '🍇', '🍊', '🍓', '🥭', '🍉', '🍕', '🍔', '🌭', '🥪'];
+        const selectedEmojis = foodEmojis.slice(0, pairsCount);
+        const cards = [...selectedEmojis, ...selectedEmojis];
+        
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let mistakes = 0;
+        
+        // Shuffle cards
+        cards.sort(() => Math.random() - 0.5);
+        
+        // Create cards
+        cards.forEach((emoji, index) => {
+            const card = document.createElement('div');
+            card.className = 'memory-card';
+            card.dataset.emoji = emoji;
+            card.dataset.index = index;
+            card.textContent = '?';
+            card.addEventListener('click', () => flipCard(card));
+            grid.appendChild(card);
+        });
+        
+        status.textContent = `Find ${pairsCount} matching pairs!`;
+        status.className = "game-status status-playing";
+        
+        function flipCard(card) {
+            if (flippedCards.length === 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            card.textContent = card.dataset.emoji;
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                setTimeout(checkMatch, 500);
+            }
+        }
+        
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.emoji === card2.dataset.emoji;
+            
+            if (isMatch) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                
+                if (matchedPairs === pairsCount) {
+                    // MODIFIED: Check if player made too many mistakes
+                    let maxAllowedMistakes = level === 'easy' ? 8 : level === 'medium' ? 6 : 4;
+                    
+                    if (mistakes > maxAllowedMistakes) {
+                        status.textContent = `Too many mistakes! You lose!`;
+                        status.className = 'game-status status-lose';
+                        gameResult = {
+                            game: 'Memory Game',
+                            level: level,
+                            result: 'Lose',
+                            reward: 'NO_DISCOUNT'
+                        };
+                        setTimeout(() => showReward('NO_DISCOUNT', 'Memory Game', false), 1500);
+                    } else {
+                        status.textContent = `You won in ${moves} moves! 🎉`;
+                        status.className = 'game-status status-win';
+                        let reward = level === 'easy' ? 'MEM10' : level === 'medium' ? 'MEM15' : 'MEM20';
+                        gameResult = {
+                            game: 'Memory Game',
+                            level: level,
+                            result: 'Win',
+                            reward: reward
+                        };
+                        setTimeout(() => showReward(reward, 'Memory Game', true), 1500);
+                    }
+                }
+            } else {
+                mistakes++;
+                setTimeout(() => {
+                    card1.textContent = '?';
+                    card2.textContent = '?';
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                }, 500);
+            }
+            flippedCards = [];
+        }
+    }
+
+    // Number Puzzle Game - MODIFIED: Harder to win
+    function initPuzzleGame(level) {
+        const grid = document.getElementById('puzzleGrid');
+        const status = document.getElementById('puzzleStatus');
+        grid.innerHTML = '';
+        
+        const size = level === 'easy' ? 3 : level === 'medium' ? 4 : 5;
+        let numbers = Array.from({length: size * size - 1}, (_, i) => i + 1);
+        numbers.push('');
+        let emptyIndex = numbers.length - 1;
+        let moves = 0;
+        
+        // MODIFIED: More shuffled - harder to solve
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+        
+        // Make sure it's solvable (simplified - just ensure not too easy)
+        if (numbers[0] === 1 && numbers[1] === 2 && numbers[2] === 3) {
+            [numbers[0], numbers[numbers.length-1]] = [numbers[numbers.length-1], numbers[0]];
+        }
+        
+        emptyIndex = numbers.indexOf('');
+        
+        // Update grid style
+        grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        grid.style.maxWidth = `${size * 70}px`;
+        
+        // Create tiles
+        numbers.forEach((num, index) => {
+            const tile = document.createElement('button');
+            tile.className = `puzzle-tile ${num === '' ? 'empty' : ''}`;
+            tile.textContent = num;
+            tile.dataset.index = index;
+            if (num !== '') {
+                tile.addEventListener('click', () => moveTile(index));
+            }
+            grid.appendChild(tile);
+        });
+        
+        status.textContent = `Arrange numbers 1-${size * size - 1} in order!`;
+        status.className = "game-status status-playing";
+        
+        function moveTile(index) {
+            const row = Math.floor(index / size);
+            const col = index % size;
+            const emptyRow = Math.floor(emptyIndex / size);
+            const emptyCol = emptyIndex % size;
+            
+            // Check if adjacent to empty tile
+            if ((Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+                (Math.abs(col - emptyCol) === 1 && row === emptyRow)) {
+                
+                // Swap tiles
+                [numbers[index], numbers[emptyIndex]] = [numbers[emptyIndex], numbers[index]];
+                emptyIndex = index;
+                moves++;
+                updateGrid();
+                checkWin();
+            }
+        }
+        
+        function updateGrid() {
+            const tiles = document.querySelectorAll('#puzzleGrid .puzzle-tile');
+            tiles.forEach((tile, index) => {
+                tile.textContent = numbers[index];
+                tile.className = `puzzle-tile ${numbers[index] === '' ? 'empty' : ''}`;
+                if (numbers[index] !== '') {
+                    tile.onclick = () => moveTile(index);
+                } else {
+                    tile.onclick = null;
+                }
+            });
+        }
+        
+        function checkWin() {
+            const winCondition = Array.from({length: size * size - 1}, (_, i) => i + 1);
+            winCondition.push('');
+            
+            const isWin = numbers.every((num, index) => num === winCondition[index]);
+            
+            if (isWin) {
+                // MODIFIED: Check if moves are too many
+                let maxAllowedMoves = level === 'easy' ? 30 : level === 'medium' ? 40 : 50;
+                
+                if (moves > maxAllowedMoves) {
+                    status.textContent = `Too many moves! You lose!`;
+                    status.className = 'game-status status-lose';
+                    gameResult = {
+                        game: 'Number Puzzle',
+                        level: level,
+                        result: 'Lose',
+                        reward: 'NO_DISCOUNT'
+                    };
+                    setTimeout(() => showReward('NO_DISCOUNT', 'Number Puzzle', false), 1500);
+                } else {
+                    status.textContent = `Puzzle solved in ${moves} moves! 🎉`;
+                    status.className = 'game-status status-win';
+                    let reward = level === 'easy' ? 'PUZ15' : level === 'medium' ? 'PUZ20' : 'PUZ25';
+                    gameResult = {
+                        game: 'Number Puzzle',
+                        level: level,
+                        result: 'Win',
+                        reward: reward
+                    };
+                    setTimeout(() => showReward(reward, 'Number Puzzle', true), 1500);
+                }
+            }
+        }
+    }
+
+    // Show Reward and Redirect
+    async function showReward(code, gameName, userWon) {
+        showLoading(true);
+        
+        try {
+            // Save game result to Google Sheets
+            await saveToGoogleSheets({
+                ...customerData,
+                game: gameName,
+                level: currentLevel,
+                result: userWon ? 'Win' : (gameResult.result || 'Lose'),
+                reward: code
+            });
+        } catch (error) {
+            console.error('Error saving game result:', error);
+        } finally {
+            showLoading(false);
+        }
+        
+        document.querySelectorAll('.game-container').forEach(container => {
+            container.classList.remove('active');
+        });
+        
+        document.getElementById('redirectSection').classList.add('active');
+        
+        if (code === 'NO_DISCOUNT') {
+            // AI won - show different message
+            document.getElementById('resultTitle').textContent = "Game Over!";
+            document.getElementById('resultMessage').textContent = "Better luck next time! Follow us for future offers.";
+            document.getElementById('finalRewardCode').style.display = 'none';
+        } else {
+            // User won or got draw discount
+            if (userWon) {
+                document.getElementById('resultTitle').textContent = "Congratulations! You Won! 🎉";
+                document.getElementById('resultMessage').textContent = `You've mastered ${gameName}! Here's your reward:`;
+            } else {
+                document.getElementById('resultTitle').textContent = "Game Complete!";
+                document.getElementById('resultMessage').textContent = `Thanks for playing ${gameName}! Here's your consolation prize:`;
+            }
+            document.getElementById('finalRewardCode').textContent = code;
+            document.getElementById('finalRewardCode').style.display = 'block';
+        }
+        
+        startCountdown();
+    }
+
+    // Countdown Timer
+    function startCountdown() {
+        let countdown = 5;
+        const countdownElement = document.getElementById('countdown');
+        
+        const timer = setInterval(() => {
+            countdown--;
+            countdownElement.textContent = countdown;
+            
+            if (countdown <= 0) {
+                clearInterval(timer);
+                window.location.href = 'https://instagram.com/spiceaffairrestaurant';
+            }
+        }, 1000);
+    }
+</script>
+</body>
+</html>
